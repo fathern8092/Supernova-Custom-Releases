@@ -1,0 +1,75 @@
+name: Publish verified Supernova Custom draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: Numeric ID of the draft release in this repository
+        type: string
+        required: true
+      apk_sha256:
+        description: SHA-256 of the tested APK
+        type: string
+        required: true
+      source_sha256:
+        description: SHA-256 of the reviewed corresponding source ZIP
+        type: string
+        required: true
+      source_commit:
+        description: Full source commit ID used for this build
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: publish-supernova-custom
+  cancel-in-progress: false
+
+env:
+  DRAFT_ID: ${{ inputs.draft_id }}
+  APK_SHA256: ${{ inputs.apk_sha256 }}
+  SOURCE_SHA256: ${{ inputs.source_sha256 }}
+  SOURCE_COMMIT: ${{ inputs.source_commit }}
+
+jobs:
+  verify:
+    if: github.repository == 'fathern8092/Supernova-Custom-Releases' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # GitHub hides drafts from readers without push access.
+    permissions:
+      contents: write
+    outputs:
+      snapshot: ${{ steps.check.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Locate Android verification tools
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+      - name: Retrieve draft assets and check GitHub digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/verify_release.py download
+      - name: Verify APK, release identity and matching source offline
+        id: check
+        run: python3 -I .github/scripts/verify_release.py verify
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Recheck the unchanged draft and publish as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SNAPSHOT: ${{ needs.verify.outputs.snapshot }}
+        run: python3 -I .github/scripts/verify_release.py publish
