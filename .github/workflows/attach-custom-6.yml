@@ -1,0 +1,27 @@
+name: Attach verified files to build 6 draft
+on:
+  push:
+    branches: [stage/custom-6]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'fathern8092/Supernova-Custom-Releases'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: verified
+      - name: Match the independently verified files and upload to the empty draft
+        working-directory: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '9017177e430d1c7db748d6c8f3cbb54ff2f2ec700aa362d7f1b76e6a53bc7faf  Supernova-Custom.apk' | sha256sum -c -
+          echo '208b7d75ae8fb78b4788d91ee6e05f31e881d8e15d55b209a2748302c1d0cb22  Supernova-Custom-source.zip' | sha256sum -c -
+          sha256sum Supernova-Custom.apk Supernova-Custom-source.zip | cmp - SHA256SUMS
+          gh api "repos/$GITHUB_REPOSITORY/releases/490265189" | jq -e '.draft and .tag_name == "custom-6" and .target_commitish == "main" and (.assets|length) == 0'
+          gh release upload custom-6 --repo "$GITHUB_REPOSITORY" Supernova-Custom.apk Supernova-Custom-source.zip SHA256SUMS
