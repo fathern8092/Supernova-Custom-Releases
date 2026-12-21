@@ -136,7 +136,7 @@ def check_apk(apk, signer, code, version):
     manifest = subprocess.check_output([tools / "aapt", "dump", "badging", apk], text=True)
     identity = f"package: name='{PACKAGE}' versionCode='{code}' versionName='{version}'"
     require(manifest.startswith(identity) and "application-debuggable" not in manifest
-            and "android.permission.INTERNET" not in manifest,
+            and "android.permission.INTERNET" in manifest,
             "Wrong package, version or build type")
 
 
