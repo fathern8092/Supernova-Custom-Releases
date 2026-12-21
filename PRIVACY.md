@@ -4,9 +4,8 @@ This policy applies to Supernova Custom (`com.supernova.launcher.custom`).
 
 ## In short
 
-Supernova collects no data. It has no internet permission, no analytics, no
-ads, no accounts and no tracking. Everything it reads stays on your phone,
-and nothing is sent to the developer or anyone else.
+Supernova Custom uses the internet for the optional website on the left home screen.
+The launcher has no analytics and sends no launcher data to the developer.
 
 ## What Supernova reads locally
 
@@ -34,7 +33,7 @@ Uninstalling Supernova, or clearing its storage, deletes them.
 
 ## When something leaves your phone
 
-Only when you do it yourself:
+- **Left home screen website.** If enabled, swiping to the page loads the chosen HTTPS site (BBC News by default) in Android WebView. The site and its content providers receive normal web requests, including your IP address and any information you enter. Their privacy policies apply. WebView stores cookies and site data locally, independently of your browser. Disabling the page closes the view but retains site data. The start page can reload on return after 30 minutes away. The configured URL is included in settings backups.
 
 - **App updates.** Tapping App updates opens a GitHub Pages site in your browser. The page reads the installed build number and variant from the URL fragment and compares them locally with the public release metadata from GitHub. GitHub receives ordinary web requests. The launcher does not send layouts or account credentials.
 - **Web search.** Tapping a web search result opens your browser with your
