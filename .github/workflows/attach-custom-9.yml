@@ -1,0 +1,27 @@
+name: Attach verified files to build 9 draft
+on:
+  push:
+    branches: [stage/custom-9]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'fathern8092/Supernova-Custom-Releases'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: verified
+      - name: Match the independently verified files and upload to the empty draft
+        working-directory: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'f0e5116749a59043cf401b487975692b2304fe9ca7a23c7365be6c6a53f6b57f  Supernova-Custom.apk' | sha256sum -c -
+          echo '506e764713d7936f311a28a2a7c8bb9f7deddcc14c8147e0474f30bb856627d2  Supernova-Custom-source.zip' | sha256sum -c -
+          sha256sum Supernova-Custom.apk Supernova-Custom-source.zip | cmp - SHA256SUMS
+          gh api "repos/$GITHUB_REPOSITORY/releases/492050047" | jq -e '.draft and .tag_name == "custom-9" and .target_commitish == "main" and (.assets|length) == 0'
+          gh release upload custom-9 --repo "$GITHUB_REPOSITORY" Supernova-Custom.apk Supernova-Custom-source.zip SHA256SUMS
