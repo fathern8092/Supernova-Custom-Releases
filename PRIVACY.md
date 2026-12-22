@@ -33,7 +33,7 @@ Uninstalling Supernova, or clearing its storage, deletes them.
 
 ## When something leaves your phone
 
-- **Left home screen website.** If enabled, swiping to the page loads the chosen HTTPS site (BBC News by default) in Android WebView. The site and its content providers receive normal web requests, including your IP address and any information you enter. Their privacy policies apply. WebView stores cookies and site data locally, independently of your browser. Disabling the page closes the view but retains site data. The start page can reload on return after 30 minutes away. The configured URL is included in settings backups.
+- **Left home screen website.** If enabled, returning to the launcher can preload the chosen HTTPS site (BBC News by default) in Android WebView. The site and its content providers receive normal web requests, including your IP address and any information you enter. Their privacy policies apply. WebView stores cookies and site data locally, independently of your browser. Disabling the page closes the view but retains site data. The start page can reload in the background after 30 minutes away while the launcher is active. The configured URL is included in settings backups.
 
 - **App updates.** Tapping App updates opens a GitHub Pages site in your browser. The page reads the installed build number and variant from the URL fragment and compares them locally with the public release metadata from GitHub. GitHub receives ordinary web requests. The launcher does not send layouts or account credentials.
 - **Web search.** Tapping a web search result opens your browser with your
